@@ -50,6 +50,28 @@ app.post("/tasks", (req, res) => {
     res.send(JSON.stringify({message: 'Created'})).status(201);
 });
 
+app.put("/tasks/:id", (req, res) => {
+    const id = Number(req.params.id);
+
+    const updatedTask = req.body;
+
+    if(tasks.length === 0) res.send(JSON.stringify({message: 'No Content'})).status(404);
+
+    tasks = tasks.map(task => Number(task.id) === id ? {...task, title: updatedTask.title, done: updatedTask.done}: task);
+
+    res.send(JSON.stringify({message: 'Updated'})).status(201);
+});
+
+app.delete("/tasks/:id", (req, res) => {
+    const id = Number(req.params.id);
+
+    if(tasks.length === 0) res.send(JSON.stringify({message: 'No Content'})).status(404);
+
+    tasks = tasks.filter(task => id !== Number(task.id));
+
+    res.send(JSON.stringify({message: 'Deleted'})).status(201);
+});
+
 app.listen(PORT, () => {
     console.log(`Server running at http://localhost:${PORT}`);
 });
