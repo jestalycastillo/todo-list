@@ -40,6 +40,16 @@ app.get("/tasks/:id", (req, res) => {
     res.send(JSON.stringify(task)).status(200);
 });
 
+app.post("/tasks", (req, res) => {
+    const task = req.body;
+
+    if(String(task.title) === "") res.send(JSON.stringify({message: 'Bad Request'})).status(400);
+
+    tasks.push({id: Math.max(...tasks.map(task => task.id)) + 1, title: task.title, done: false});
+
+    res.send(JSON.stringify({message: 'Created'})).status(201);
+});
+
 app.listen(PORT, () => {
     console.log(`Server running at http://localhost:${PORT}`);
 });
