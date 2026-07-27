@@ -1,9 +1,15 @@
 const express = require('express');
+const fs = require('fs');
+const yaml = require('js-yaml');
+
+const swaggerUi = require('swagger-ui-express');
+const swaggerDocument = yaml.load(fs.readFileSync('openapi.yaml', 'utf8'));
 
 const app = express();
 const PORT = 3000;
 
 app.use(express.json());
+app.use('/api-docs', swaggerUi.serve, swaggerUi.setup(swaggerDocument));
 
 let tasks = [
     {
