@@ -54,11 +54,11 @@ app.get("/tasks/:id", (req, res) => {
 });
 
 app.post("/tasks", (req, res) => {
-    const task = req.body;
+    const newTask = req.body;
 
-    if(String(task.title) === "") res.send(JSON.stringify({message: 'Bad Request'})).status(400);
+    if(String(newTask.title) === "") res.send(JSON.stringify({message: 'Bad Request'})).status(400);
 
-    tasks.push({id: Math.max(...tasks.map(task => task.id)) + 1, title: task.title, done: false});
+    db.prepare('INSERT INTO tasks(title) VALUES (?)').run(newTask.title);
 
     res.send(JSON.stringify({message: 'Created'})).status(201);
 });
