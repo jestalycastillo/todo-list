@@ -46,7 +46,7 @@ app.get("/tasks", (req, res) => {
 app.get("/tasks/:id", (req, res) => {
     const id = Number(req.params.id)
 
-    const task = db.prepare(`SELECT * FROM tasks WHERE id = ?`).get(Number(id));
+    const task = db.prepare(`SELECT * FROM tasks WHERE id = ?`).get(id);
 
     if(!task) res.send(JSON.stringify({error: `task ${id} not found.`})).status(404);
 
@@ -68,9 +68,12 @@ app.put("/tasks/:id", (req, res) => {
 
     const updatedTask = req.body;
 
-    if(tasks.length === 0) res.send(JSON.stringify({message: 'No Content'})).status(404);
+    const task = db.prepare('SELECT * FROM tasks WHERE id = ?').get(id);
+    if (!task) {
+        return res.status(404).json({ message: 'Task not found' });
+    }
 
-    tasks = tasks.map(task => Number(task.id) === id ? {...task, title: updatedTask.title, done: updatedTask.done}: task);
+    db.prepare('UPDATE tasks SET title = ?, done = ? WHERE id = ?').run(updatedTask.title, updatedTask.done ? 1: 0, id);
 
     res.send(JSON.stringify({message: 'Updated'})).status(201);
 });
@@ -78,9 +81,12 @@ app.put("/tasks/:id", (req, res) => {
 app.delete("/tasks/:id", (req, res) => {
     const id = Number(req.params.id);
 
-    if(tasks.length === 0) res.send(JSON.stringify({message: 'No Content'})).status(404);
-
-    tasks = tasks.filter(task => id !== Number(task.id));
+    const task = db.prepare('SELECT * FROM tasks WHERE id = ?').get(id);
+    if (!task) {
+        return res.status(404).json({ message: 'Task not found' });
+    }
+    
+    db.prepare('DELETE FROM tasks WHERE id = ?').run(id);
 
     res.send(JSON.stringify({message: 'Deleted'})).status(201);
 });
