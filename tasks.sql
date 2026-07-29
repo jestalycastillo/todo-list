@@ -1,0 +1,18 @@
+CREATE TABLE IF NOT EXISTS tasks (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    title TEXT NOT NULL,
+    done BOOLEAN NOT NULL DEFAULT FALSE
+);
+
+INSERT INTO tasks (title)
+SELECT title
+FROM (
+    SELECT 'db task 1' AS title
+    UNION ALL
+    SELECT 'db task 2'
+    UNION ALL
+    SELECT 'db task 3'
+)
+WHERE NOT EXISTS (
+    SELECT 1 FROM tasks
+);

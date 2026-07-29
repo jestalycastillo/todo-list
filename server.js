@@ -1,6 +1,12 @@
 const express = require('express');
 const fs = require('fs');
 const yaml = require('js-yaml');
+const Database = require('better-sqlite3');
+
+const db = new Database('tasks.db');
+
+const schema = fs.readFileSync('tasks.sql', 'utf-8');
+db.exec(schema);
 
 const swaggerUi = require('swagger-ui-express');
 const swaggerDocument = yaml.load(fs.readFileSync('openapi.yaml', 'utf8'));
@@ -11,13 +17,13 @@ const PORT = 3000;
 app.use(express.json());
 app.use('/api-docs', swaggerUi.serve, swaggerUi.setup(swaggerDocument));
 
-let tasks = [
-    {
-        id: 1,
-        title: 'my task',
-        done: true
-    },
-];
+// let tasks = [
+//     {
+//         id: 1,
+//         title: 'my task',
+//         done: true
+//     },
+// ];
 // {
 //     id: Number,
 //     title: String,
@@ -33,13 +39,14 @@ app.get("/health", (req, res) => {
 });
 
 app.get("/tasks", (req, res) => {
+    const tasks = db.prepare("SELECT * FROM tasks").get();
     res.send(JSON.stringify(tasks)).status(200);
 });
 
 app.get("/tasks/:id", (req, res) => {
     const id = Number(req.params.id)
 
-    const task = tasks.filter(task => id === Number(task.id));
+    
 
     if(task.length === 0) res.send(JSON.stringify({error: `task ${id} not found.`})).status(404);
 
