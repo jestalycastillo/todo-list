@@ -46,9 +46,9 @@ app.get("/tasks", (req, res) => {
 app.get("/tasks/:id", (req, res) => {
     const id = Number(req.params.id)
 
-    
+    const task = db.prepare(`SELECT * FROM tasks WHERE id = ?`).get(Number(id));
 
-    if(task.length === 0) res.send(JSON.stringify({error: `task ${id} not found.`})).status(404);
+    if(!task) res.send(JSON.stringify({error: `task ${id} not found.`})).status(404);
 
     res.send(JSON.stringify(task)).status(200);
 });
