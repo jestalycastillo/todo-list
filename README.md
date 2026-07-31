@@ -2,12 +2,23 @@
 
 A simple, lightweight Express-based REST API for managing a todo list. The project also serves interactive API documentation using Swagger UI.
 
+## Why SQLite?
+
+This project uses SQLite because it stores everything in a single file, needs zero setup beyond running the app, and keeps data around between restarts.
+
+## Database File
+
+The database lives in `tasks.db` at the project root. It is created automatically the first time the app runs, and it is usually git-ignored so each fresh clone starts with a clean database.
+
+![alt text](db.png)
+![alt text](query.png)
+
 ## How to Install & Run
 
-You can install all dependencies and start the local development server with the following single command:
+Start the project with:
 
 ```bash
-npm install && npm start
+npm start
 ```
 
 Once started, the server runs at `http://localhost:3000`. You can access the interactive API docs at `http://localhost:3000/api-docs`.
